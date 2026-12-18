@@ -44,6 +44,8 @@ Docker ile: `docker build -t live-data . && docker run -p 8080:8080 live-data`
 |---|---|---|
 | `PORT` | `8080` | Servis portu |
 | `DATA_FILE` | `data/events_converted.csv` | Veri seti |
+| `JWT_SECRET` | boş | Auth ve Gateway ile aynı anahtar. `/stream/start` ve `/stream/stop` geçerli HS512 token ister; boşsa hiçbir istek kabul edilmez |
+| `ALLOWED_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` | WebSocket'e bağlanabilecek sitelerin adresleri (virgülle) |
 | `EVENT_SERVICE_URL` | boş | Club/Event Service adresi. Verilirse olaylar gerçek CampusHub etkinliklerine eşlenir |
 
 ## 🔌 API
@@ -61,7 +63,7 @@ Makine tarafından okunabilir sözleşme: [openapi.yaml](openapi.yaml)
 
 Akış durdurulmuş başlar ve izleyen kimse yokken ilerlemez. Veri bitince başa döner. Olaylar hazır veri setinden
 oynatılan bir **simülasyondur**: kullanıcı numaraları 1-1000 arasına indirgenir, zaman olarak gönderim anı yazılır.
-Akışı başlatan adresler token kontrolü yapmaz; dışarıya Gateway üzerinden (token ile) açılmalıdır.
+Akışı başlatıp durdurmak `Authorization: Bearer <token>` ister. WebSocket'e yalnızca `ALLOWED_ORIGINS`'teki siteler bağlanabilir.
 
 ## 🧱 Yapı
 

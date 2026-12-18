@@ -24,6 +24,7 @@ paths:
   /stream/start:
     post:
       summary: Canlı akışı başlat
+      security: [{ bearerAuth: [] }]
       requestBody:
         required: false
         content:
@@ -46,6 +47,7 @@ paths:
   /stream/stop:
     post:
       summary: Canlı akışı durdur
+      security: [{ bearerAuth: [] }]
       responses:
         "200": { $ref: "#/components/responses/StreamState" }
   /ws:
@@ -54,6 +56,8 @@ paths:
       responses:
         "101": { description: WebSocket'e geçildi }
 components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
   responses:
     StreamState:
       description: Akışın durumu

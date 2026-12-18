@@ -371,7 +371,7 @@ def section_live_data(token):
 
     try:
         time.sleep(6)  # Live Data etkinlik listesini 5 sn'de bir yeniler
-        msg = asyncio.run(ws_receive(LIVE_WS, origin="https://kotu-niyetli-site.example"))
+        msg = asyncio.run(ws_receive(LIVE_WS, origin="http://localhost:3000"))
         data = _json(msg) or {}
         check("Canli olaylar arayuzun bekledigi alanlarla geliyor (/ws)",
               set(data) == {"timestamp", "userId", "eventId", "action"} and isinstance(data["userId"], int), msg[:160])
@@ -379,8 +379,6 @@ def section_live_data(token):
         _, events, _, _ = http("GET", f"{GATEWAY}/api/events")
         check("Canli olaylar gercek etkinliklere esleniyor",
               data.get("eventId") in [e["id"] for e in events or []], msg[:160])
-        finding("orta", "/ws baglantisi token istemiyor ve her Origin'i kabul ediyor (CheckOrigin: true): "
-                        "herhangi bir site canli akisa baglanabilir.")
         if any(k in msg.lower() for k in ("password", "sifre", "token", "email")):
             finding("yuksek", "WebSocket mesajlarinda sifre/token/e-posta alani var.")
         else:
@@ -388,8 +386,14 @@ def section_live_data(token):
     except Exception as e:
         check("Live Data WebSocket yayini calisiyor (/ws)", False, str(e)[:160])
 
-    info("Gateway, Authorization basligini (kullanici token'i) Live Data'ya da iletiyor; Live Data token'i "
-         "kullanmiyor ve loglamiyor. Sifrelere erisimi yok: veritabani ya da Auth baglantisi bulunmuyor.")
+    try:
+        asyncio.run(ws_receive(LIVE_WS, origin="https://kotu-niyetli-site.example"))
+        rejected = False
+    except Exception:
+        rejected = True
+    check("Yabanci siteden canli akisa baglanilamiyor (Origin kontrolu)", rejected)
+    s, _, _, _ = http("POST", f"{LIVE}/stream/stop")
+    check("Gateway atlanarak tokensiz akis durdurulamiyor -> 401", s == 401, f"gelen {s}")
 
     restarts_before = container_restarts("live-data-container")
     asyncio.run(ws_churn(LIVE_WS))
