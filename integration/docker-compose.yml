@@ -136,6 +136,8 @@ services:
     environment:
       # Canli paneldeki olaylar gercek etkinliklere eslensin
       EVENT_SERVICE_URL: http://club-event-service:8003
+      JWT_SECRET: ${JWT_SECRET}
+      ALLOWED_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
     restart: unless-stopped
 
   # ---------------------------------------------------------------- Grup 1: API Gateway (Node)

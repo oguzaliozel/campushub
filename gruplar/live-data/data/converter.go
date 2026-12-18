@@ -27,10 +27,12 @@ func main() {
 
 	reader := csv.NewReader(inputFile)
 	writer := csv.NewWriter(outputFile)
-	defer writer.Flush()
 
 	// Projenin istediği zorunlu başlıkları yazıyoruz
-	writer.Write([]string{"timestamp", "userId", "eventId", "action"})
+	if err := writer.Write([]string{"timestamp", "userId", "eventId", "action"}); err != nil {
+		fmt.Println("Başlık yazma hatası:", err)
+		return
+	}
 
 	// Orijinal dosyanın ilk satırını (eski başlıkları) atlıyoruz
 	_, err = reader.Read()
@@ -76,10 +78,13 @@ func main() {
 		eventId := "event_" + record[2]
 
 		// Yeni satırı yazdır
-		writer.Write([]string{timestamp, userId, eventId, action})
+		if err := writer.Write([]string{timestamp, userId, eventId, action}); err != nil {
+			fmt.Println("Satır yazma hatası:", err)
+			return
+		}
 
 		count++
-		
+
 		// Terminalde süreci takip etmek için her 100 binde bir bilgi ver
 		if count%100000 == 0 {
 			fmt.Printf("%d satır başarıyla işlendi...\n", count)
@@ -90,6 +95,12 @@ func main() {
 			break
 		}
 	}
-	
+
+	writer.Flush()
+	if err := writer.Error(); err != nil {
+		fmt.Println("Çıktı dosyasına yazma hatası:", err)
+		return
+	}
+
 	fmt.Printf("İşlem tamamlandı! Tertemiz %d satırlık veri data/events_converted.csv olarak kaydedildi.\n", count)
 }
