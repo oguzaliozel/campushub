@@ -1,8 +1,5 @@
 # Registration Service – Teknik Rapor (Grup 4)
 
-> **Taslak.** Teslimden önce grup üyeleri okuyup kendi deneyimlerine göre düzeltmeli. Köşeli parantezli yerleri
-> ilgili kişi doldurmalı.
-
 **Grup:** Muhammet Emir Uzun (mimari, GitHub), Oğuz Ali Özel (veri yönetimi, API), Mustafa Karsu (Docker, test),
 Berat Yusuf Beyazıt (servisler arası iletişim)
 
@@ -11,7 +8,12 @@ Berat Yusuf Beyazıt (servisler arası iletişim)
 Registration Service, CampusHub'da öğrencilerin etkinliklere kaydolmasını sağlayan mikroservistir. Kayıt oluşturur,
 listeler ve iptal eder. Etkinliğin var olup olmadığını ve kapasitesini Grup 3'ün servisine sorar.
 
-Ayrıca altı grubun servisini ortak bir PostgreSQL ile tek komutla çalıştıran entegrasyonu hazırladık.
+Ayrıca altı grubun servisini tek sistemde birleştirdik:
+
+- Auth, Club/Event ve Registration ortak bir PostgreSQL kullanıyor; her servis yalnızca kendi bölümünü görüyor.
+- Bütün sistem tek komutla Docker'da kuruluyor ve tek bir HTTPS adresinden açılıyor.
+- Diğer grupların kodu, sistem tek repodan kurulabilsin diye `gruplar/` klasörüne alındı. Neyin kime ait olduğu ve
+  neyin değiştirildiği orada ve commit geçmişinde yazılı.
 
 ## 2. Kullandığımız teknolojiler
 
@@ -55,6 +57,8 @@ bağlanır ve yalnızca kendi schema'sını görür. Veriler tek yerdedir ama hi
 | Gateway atlanarak başkası adına kayıt açılabiliyordu | Token'ı servisimizin içinde de kontrol ediyoruz |
 | Club/Event Service PostgreSQL'e bağlanamıyordu | Eksik veritabanı sürücüsünü kuruluma ekledik |
 | Canlı panel hep 0 gösteriyordu | Live Data `Action`, arayüz `action` yazıyordu. Alan adlarını ortak sözleşmeye göre düzelttik |
+| 80 kişi aynı anda girince etkinlik listesi açılmıyordu (Grup 6'nın yük testi) | Etkinlik servisi veritabanı bağlantısını cevap hazırlanana kadar tutuyordu; istekler birbirini kilitliyordu. Bağlantı erken bırakılıyor, 500 istekte hata yok |
+| Testlerde güvenlik açıkları bulundu | Kayıtta yönetici olabilme kapatıldı, girişe deneme sınırı ve gerçek çıkış eklendi, açık içeren paketler güncellendi |
 | Yapay zekâ bütün etkinliklere "Diğer" diyordu | Model sunucunun işlemcisinde yaklaşık 9 saniye sürüyor, istek zaman aşımına uğruyordu. Sayı biçimini float32 yapınca yaklaşık 1,5 saniyeye indi |
 
 **Çıkardığımız ders:** Servislerin tek tek çalışması yetmiyor. Sorunların çoğu servislerin birleştiği yerde çıktı:
@@ -82,12 +86,16 @@ alan adları, zaman aşımları, ortak anahtar. Sözleşmeyi baştan yazılı ya
 | Null değerler? | Nullable reference types açık: boş olabilecek değer `?` ile yazılıyor (`EventInfo?`), derleyici kontrol etmediğimiz yerde uyarıyor |
 | Paket yönetimi? | NuGet; sürümler `.csproj` dosyasında sabit |
 | Concurrency? | `async/await` ve `CancellationToken`. Veri tutarlılığını ise veritabanı kilidi sağlıyor |
-| Aynı servisi başka dille yazsak? | [Grup kararı. Öneri: Go; küçük imaj ve hızlı açılış. Ama hazır framework desteği C#'ta daha fazla] |
+| Aynı servisi başka dille yazsak? | Go'yu düşünürdük: imaj küçük, açılışı hızlı, eşzamanlılık dilin içinde. Ama veritabanı, doğrulama ve Swagger için hazır araçlar C#'ta daha fazla; bu servis için C# iyi bir seçimdi |
 
 ## 6. Testler
 
 Birim, API, eşzamanlılık ve gerçek PostgreSQL testleri her değişiklikte GitHub Actions'ta çalışıyor. Ayrı bir test
-bütün sistemi kurup üye olma, giriş, etkinlik, kayıt, kontenjan, iptal, veritabanı yalıtımı ve canlı akışı deniyor.
+bütün sistemi kurup üye olma, giriş, etkinlik, kayıt, kontenjan, iptal, veritabanı yalıtımı, canlı akış ve 80 eşzamanlı
+istekle yükü deniyor. Diğer altı servisin kendi testleri de aynı yerde çalışıyor.
+
+Grup 6 bütün sistemi ayrıca test etti ([raporu](raporlar/grup6-tum-sistem-test-ve-guvenlik-raporu.pdf)). Bizim servis
+için sonuç: kontenjan, çift kayıt, yetkisiz erişim ve veritabanı yalıtımı testleri hatasız, acil bulgu yok.
 
 ## 7. Bilinen eksikler
 
@@ -98,7 +106,20 @@ bütün sistemi kurup üye olma, giriş, etkinlik, kayıt, kontenjan, iptal, ver
 
 ## 8. Kim ne yaptı?
 
-- **Muhammet Emir Uzun:** [kendi cümleleriyle]
-- **Oğuz Ali Özel:** [kendi cümleleriyle]
-- **Mustafa Karsu:** [kendi cümleleriyle]
-- **Berat Yusuf Beyazıt:** [kendi cümleleriyle]
+Commit geçmişine göre:
+
+- **Muhammet Emir Uzun:** GitHub reposunu kurdu. Kayıt servisindeki hataları düzeltip testlerini yazdı. API sözleşmesini,
+  mimari dokümanı ve GitHub Actions CI'ı hazırladı. Altı servisi ortak PostgreSQL ile birleştiren ilk entegrasyonu,
+  uçtan uca testi ve servis içi token kontrolünü ekledi.
+- **Oğuz Ali Özel:** Registration Service'in ilk kodunu ve web arayüzünü yazdı. PostgreSQL ve Render desteğini ekledi.
+  Bütün sistemi tek sunucuda çalıştıran kurulumu yaptı ve siteyi yayına aldı. Altı grubun kodunu tek repoda topladı,
+  birleşince çıkan hataları ve testlerde bulunan açıkları düzeltti. Gruplarla iletişimi yürüttü.
+- **Mustafa Karsu:** Dockerfile ve lokal deneme için docker-compose ile sahte Event Service'i hazırladı. xUnit test
+  projesini kurdu (iş mantığı, Event Service istemcisi ve API testleri). README'ye Docker ve test bölümünü yazdı.
+- **Berat Yusuf Beyazıt:** Event Service çağrısına yeniden deneme (retry) mekanizmasını ekledi.
+
+## 9. Yapay zekâ kullanımı
+
+Entegrasyon, hata düzeltmeleri ve dokümanların bir kısmında yapay zekâ kodlama aracı (Claude Code) kullanıldı.
+Bu commit'ler geçmişte "Co-Authored-By: Claude" ya da "Generated with Claude Code" notuyla görünüyor. Kararlar,
+kontrol ve testler grup üyelerine aittir.

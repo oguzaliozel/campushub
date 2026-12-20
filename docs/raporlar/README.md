@@ -5,7 +5,7 @@
 | 1 – Web arayüzü ve Gateway | henüz yok | |
 | 2 – Auth | [Teknik rapor](grup2-auth-teknik-rapor.pdf) | Grup 2 |
 | 3 – Club / Event | [Teknik rapor](grup3-club-event-teknik-rapor.pdf) | Grup 3 |
-| 4 – Registration | [Teknik rapor (taslak)](../teknik-rapor.md) | Grup 4 |
+| 4 – Registration | [Teknik rapor](../teknik-rapor.md) | Grup 4 |
 | 5 – AI | [Teknik rapor](grup5-ai-teknik-rapor.pdf) | Grup 5 |
 | 6 – Live Data | [Bütün sistemin test ve güvenlik raporu](grup6-tum-sistem-test-ve-guvenlik-raporu.pdf) | İrem Buğa, Zeynep Beyza Ok, İkbal Begüm Er |
 
