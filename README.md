@@ -25,7 +25,7 @@ tarayıcı ──> Caddy (HTTPS) ─┬─> Web arayüzü
 | [Live Data](gruplar/live-data) | 6 | Go | [Ikbalbegumer/campushub-live-data-service](https://github.com/Ikbalbegumer/campushub-live-data-service) |
 
 Diğer grupların kodu [gruplar/](gruplar/README.md) klasöründedir. Kaynak repolar, alınan sürümler ve burada yapılan
-değişiklikler orada yazılıdır. Grup 4'ün teknik raporu: [docs/teknik-rapor.md](docs/teknik-rapor.md) (taslak)
+değişiklikler orada yazılıdır. Grupların teknik raporları ve bütün sistemin test raporu: [docs/raporlar](docs/raporlar/README.md)
 
 ## Çalıştırma
 
