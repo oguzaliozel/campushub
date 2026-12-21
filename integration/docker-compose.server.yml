@@ -47,7 +47,8 @@ services:
   live-data-service:
     ports: !override ["127.0.0.1:8080:8080"]
     environment:
-      ALLOWED_ORIGINS: https://${DOMAIN}
+      # Codespaces'te GitHub'in aktaricisi Origin'i http://localhost:80 yapar; sunucu.sh bunu LIVE_ALLOWED_ORIGINS'e ekler
+      ALLOWED_ORIGINS: ${LIVE_ALLOWED_ORIGINS:-https://${DOMAIN}}
 
   gateway:
     ports: !override ["127.0.0.1:8000:8000"]

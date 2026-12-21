@@ -50,8 +50,12 @@ kur() {
   esac
   env_hazirla "$domain"
   # Diger komutlar da ayni ayari kullansin diye .env'de durur
-  sed -i '/^SITE=/d' .env
-  [ -z "$site" ] || echo "SITE=$site" >> .env
+  sed -i '/^SITE=/d; /^LIVE_ALLOWED_ORIGINS=/d' .env
+  if [ -n "$site" ]; then
+    echo "SITE=$site" >> .env
+    # GitHub'in aktaricisi tarayicinin Origin basligini http://localhost:80 yapar
+    echo "LIVE_ALLOWED_ORIGINS=https://$domain,http://localhost:80" >> .env
+  fi
   # 900 sn: gercek AI modeli ilk acilista indirilir.
   # Bellek yetsin diye servisler sirayla derlenir. --pull yok: Docker Hub limitine takilmasin.
   for s in auth-service ai-service club-event-service registration-service live-data-service gateway frontend; do

@@ -54,6 +54,9 @@ Demo için ücretsiz ve geçici bir seçenek. Codespace boşta kalınca durur; k
 2. Terminalde: `cd integration && ./sunucu.sh kur && ./sunucu.sh ornek`
 3. Siteyi herkese açın: `./sunucu.sh ac` (veya **Ports** sekmesinde 80 numaralı portu **Public** yapın).
 
+GitHub'ın aktarıcısı tarayıcının gönderdiği site adresini (`Origin`) `http://localhost:80` yapar. Bu yüzden Codespaces'te
+canlı verinin site kontrolü bu adresi de kabul eder ve yabancı siteleri ayırt edemez; gerçek sunucuda kontrol tam çalışır.
+
 Codespace durup yeniden açıldığında veriler korunur; `./sunucu.sh ac` komutunu tekrar çalıştırın. Kapalı
 kalan servisleri başlatır ve siteyi yeniden herkese açar. `sifirla` komutundan sonra da aynısı gerekir.
 
